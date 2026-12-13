@@ -210,13 +210,12 @@
             <h3>Questions or cohort interest</h3>
             <p>Send a direct message or email with <strong class="code">RESET</strong> and tell me a little about what
               you are navigating right now.</p>
-            <a class="btn" href="mailto:info@thecelestialnavigator.com?subject=RESET">Email “RESET”</a>
+            <button type="button" class="btn" data-contact="reset">Email “RESET”</button>
           </div>
           <div class="card">
             <h3>Private 1-on-1 or Seasonal Bundle</h3>
             <p>Reach out directly to check open dates and confirm fit before booking.</p>
-            <a class="btn btn-outline" href="mailto:info@thecelestialnavigator.com?subject=Checking%20dates">Check open
-              dates</a>
+            <button type="button" class="btn btn-outline" data-contact="dates">Check open dates</button>
           </div>
         </div>
       </div>
@@ -234,7 +233,61 @@
     </div>
   </footer>
 
+  <dialog id="contact-dialog" class="contact-dialog" aria-labelledby="contact-title">
+    <form id="contact-form">
+      <h3 id="contact-title">Get in touch</h3>
+      <label>Your email
+        <input type="email" name="email" required autocomplete="email">
+      </label>
+      <label>Your request
+        <textarea name="message" rows="5" required></textarea>
+      </label>
+      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+      <p class="contact-status small" role="status"></p>
+      <div class="contact-actions">
+        <button type="button" class="btn btn-outline" data-close>Cancel</button>
+        <button type="submit" class="btn">Send</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
+    (() => {
+      const cfg = {
+        reset: { to: 'lifepathguideinfo+reset@gmail.com', subject: 'RESET', title: 'Email “RESET”', ph: 'Tell me a little about what you are navigating right now.' },
+        dates: { to: 'lifepathguideinfo+dates@gmail.com', subject: 'Checking dates', title: 'Check open dates', ph: 'Which offering are you interested in, and what dates suit you?' }
+      };
+      const dlg = document.getElementById('contact-dialog'), form = document.getElementById('contact-form');
+      const status = form.querySelector('.contact-status'), submit = form.querySelector('[type=submit]');
+      let cur;
+      document.querySelectorAll('[data-contact]').forEach(b => b.addEventListener('click', () => {
+        cur = cfg[b.dataset.contact];
+        form.reset(); status.textContent = ''; submit.disabled = false;
+        document.getElementById('contact-title').textContent = cur.title;
+        form.message.placeholder = cur.ph;
+        dlg.showModal();
+      }));
+      dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        submit.disabled = true; status.textContent = 'Sending…';
+        try {
+          const r = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(cur.to), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ email: form.email.value, message: form.message.value, _subject: cur.subject, _replyto: form.email.value, _honey: form._honey.value, _template: 'table' })
+          });
+          const d = await r.json();
+          if (!r.ok || String(d.success) !== 'true') throw new Error(d.message);
+          status.textContent = 'Thank you — your message has been sent.';
+          setTimeout(() => dlg.close(), 2000);
+        } catch (err) {
+          status.textContent = 'Sorry, something went wrong. Please email lifepathguideinfo@gmail.com directly.';
+          submit.disabled = false;
+        }
+      });
+    })();
     document.getElementById('year').textContent = new Date().getFullYear();
     const t = document.querySelector('.nav-toggle'), l = document.querySelector('.nav-links');
     t.addEventListener('click', () => { const o = l.classList.toggle('open'); t.setAttribute('aria-expanded', o); });

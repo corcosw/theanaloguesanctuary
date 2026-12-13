@@ -273,17 +273,24 @@
         e.preventDefault();
         submit.disabled = true; status.textContent = 'Sending…';
         try {
-          const r = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(cur.to), {
-            method: 'POST',
+          if (location.protocol === 'file:') throw new Error('file');
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 12000);
+          const r = await fetch('https://formsubmit.co/ajax/' + cur.to, {
+            method: 'POST', signal: ctrl.signal,
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             body: JSON.stringify({ email: form.email.value, message: form.message.value, _subject: cur.subject, _replyto: form.email.value, _honey: form._honey.value, _template: 'table' })
           });
+          clearTimeout(timer);
           const d = await r.json();
           if (!r.ok || String(d.success) !== 'true') throw new Error(d.message);
           status.textContent = 'Thank you — your message has been sent.';
           setTimeout(() => dlg.close(), 2000);
         } catch (err) {
-          status.textContent = 'Sorry, something went wrong. Please email lifepathguideinfo@gmail.com directly.';
+          // Fallback: open the visitor's email app with everything pre-filled
+          const body = form.message.value + '\n\nFrom: ' + form.email.value;
+          location.href = 'mailto:' + cur.to + '?subject=' + encodeURIComponent(cur.subject) + '&body=' + encodeURIComponent(body);
+          status.textContent = 'Opening your email app to send this message…';
           submit.disabled = false;
         }
       });

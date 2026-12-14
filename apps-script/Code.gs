@@ -13,8 +13,7 @@ function doPost(e) {
 
   const route = ROUTES[p.service];
   const email = String(p.email || '').trim();
-  const message = String(p.message || '').trim();
-  if (!route || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message) {
+  if (!route || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return out({ ok: false, error: 'Invalid submission' });
   }
   const name = String(p.name || '').trim();
@@ -23,7 +22,7 @@ function doPost(e) {
     to: route.to,
     replyTo: email,
     subject: route.subject + (name ? ' – ' + name : ''),
-    body: 'Name: ' + (name || '(not given)') + '\nEmail: ' + email + '\n\n' + message
+    body: 'Name: ' + (name || '(not given)') + '\nEmail: ' + email + '\nEnquiry: ' + route.subject
   });
   return out({ ok: true });
 }
@@ -36,5 +35,5 @@ function out(obj) {
 
 // Run once from the editor to authorise and test sending.
 function testSend() {
-  doPost({ parameter: { service: 'reset', email: 'lifepathguideinfo@gmail.com', name: 'Test', message: 'Test message' } });
+  doPost({ parameter: { service: 'reset', email: 'lifepathguideinfo@gmail.com', name: 'Test' } });
 }

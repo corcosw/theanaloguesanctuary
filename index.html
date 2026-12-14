@@ -236,13 +236,23 @@
   <dialog id="contact-dialog" class="contact-dialog" aria-labelledby="contact-title">
     <form id="contact-form">
       <h3 id="contact-title">Get in touch</h3>
+      <fieldset class="contact-service">
+        <legend>What are you enquiring about?</legend>
+        <label><input type="radio" name="service" value="reset" required> Sacred Attention Reset / cohort interest
+          (“RESET”)</label>
+        <label><input type="radio" name="service" value="dates"> Private 1-on-1 or Seasonal Bundle – check open
+          dates</label>
+      </fieldset>
+      <label>Your name
+        <input type="text" name="name" autocomplete="name">
+      </label>
       <label>Your email
         <input type="email" name="email" required autocomplete="email">
       </label>
       <label>Your request
         <textarea name="message" rows="5" required></textarea>
       </label>
-      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="contact-status small" role="status"></p>
       <div class="contact-actions">
         <button type="button" class="btn btn-outline" data-close>Cancel</button>
@@ -253,18 +263,15 @@
 
   <script>
     (() => {
-      const cfg = {
-        reset: { to: 'lifepathguideinfo+reset@gmail.com', subject: 'RESET', title: 'Email “RESET”', ph: 'Tell me a little about what you are navigating right now.' },
-        dates: { to: 'lifepathguideinfo+dates@gmail.com', subject: 'Checking dates', title: 'Check open dates', ph: 'Which offering are you interested in, and what dates suit you?' }
-      };
+      // Paste your deployed Google Apps Script Web App URL here (ends in /exec)
+      const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxVhwG3PT4Bx2PvZEcRVAchUpKcsB_ErPZDL5r8Zme2-dYQhQRAJfBtSY_ByMlhvey7/exec';
+
       const dlg = document.getElementById('contact-dialog'), form = document.getElementById('contact-form');
       const status = form.querySelector('.contact-status'), submit = form.querySelector('[type=submit]');
-      let cur;
       document.querySelectorAll('[data-contact]').forEach(b => b.addEventListener('click', () => {
-        cur = cfg[b.dataset.contact];
         form.reset(); status.textContent = ''; submit.disabled = false;
-        document.getElementById('contact-title').textContent = cur.title;
-        form.message.placeholder = cur.ph;
+        const r = form.querySelector(`input[name=service][value="${b.dataset.contact}"]`);
+        if (r) r.checked = true;
         dlg.showModal();
       }));
       dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
@@ -273,24 +280,12 @@
         e.preventDefault();
         submit.disabled = true; status.textContent = 'Sending…';
         try {
-          if (location.protocol === 'file:') throw new Error('file');
-          const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 12000);
-          const r = await fetch('https://formsubmit.co/ajax/' + cur.to, {
-            method: 'POST', signal: ctrl.signal,
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({ email: form.email.value, message: form.message.value, _subject: cur.subject, _replyto: form.email.value, _honey: form._honey.value, _template: 'table' })
-          });
-          clearTimeout(timer);
-          const d = await r.json();
-          if (!r.ok || String(d.success) !== 'true') throw new Error(d.message);
+          // Simple form-encoded POST in no-cors mode avoids CORS issues with Apps Script
+          await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(new FormData(form)) });
           status.textContent = 'Thank you — your message has been sent.';
-          setTimeout(() => dlg.close(), 2000);
+          setTimeout(() => dlg.close(), 2500);
         } catch (err) {
-          // Fallback: open the visitor's email app with everything pre-filled
-          const body = form.message.value + '\n\nFrom: ' + form.email.value;
-          location.href = 'mailto:' + cur.to + '?subject=' + encodeURIComponent(cur.subject) + '&body=' + encodeURIComponent(body);
-          status.textContent = 'Opening your email app to send this message…';
+          status.textContent = 'Sorry, something went wrong. Please email lifepathguideinfo@gmail.com directly.';
           submit.disabled = false;
         }
       });

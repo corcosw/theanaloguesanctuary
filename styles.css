@@ -477,3 +477,28 @@ h3 {
   cursor: pointer;
   font: inherit;
 }
+
+.contact-service {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: .75rem;
+  display: grid;
+  gap: .5rem;
+}
+
+.contact-service label {
+  display: flex;
+  gap: .5rem;
+  align-items: flex-start;
+  font-weight: 400;
+}
+
+.contact-service input {
+  width: auto;
+  margin-top: .25rem;
+}
+
+.hp {
+  position: absolute;
+  left: -9999px;
+}

@@ -502,3 +502,30 @@ h3 {
   position: absolute;
   left: -9999px;
 }
+
+/* Transformation section */
+.shift {
+  margin-top: 2rem;
+}
+
+.shift-col {
+  padding: 1.5rem;
+  border-radius: 10px;
+}
+
+.shift-col ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: .6rem;
+}
+
+.shift-col.from {
+  background: rgba(0, 0, 0, .04);
+  opacity: .85;
+}
+
+.shift-col.to {
+  background: rgba(0, 0, 0, .07);
+  border-left: 3px solid currentColor;
+}
